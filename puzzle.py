@@ -13,15 +13,25 @@ CValet = Symbol("C est un valet")
 # Énigme 0
 # A dit "Je suis à la fois un chevalier et un valet."
 knowledge0 = And(
-    # TODO
 
+    Or(AChevalier, AValet),
+    Not(And(AChevalier, AValet)),
+
+    # A dit: "Je suis à la fois un chevalier et un valet."
+    Biconditional(AChevalier, And(AChevalier, AValet))
 )
 
 # Énigme 1
 # A dit "Nous sommes tous les deux des valets."
 # B ne dit rien.
 knowledge1 = And(
-    # TODO
+    Or(AChevalier, AValet),
+    Not(And(AChevalier, AValet)),
+    Or(BChevalier, BValet),
+    Not(And(BChevalier, BValet)),
+
+    # A dit: "Nous sommes tous les deux des valets."
+    Biconditional(AChevalier, And(AValet, BValet))
 
 )
 
@@ -29,7 +39,20 @@ knowledge1 = And(
 # A dit "Nous sommes du même type."
 # B dit "Nous sommes d'un type différent."
 knowledge2 = And(
-    # TODO
+    Or(AChevalier, AValet),
+    Not(And(AChevalier, AValet)),
+    Or(BChevalier, BValet),
+    Not(And(BChevalier, BValet)),
+
+    # A dit: "Nous sommes du même type"
+    # Si A est chevalier (dit vrai) => ils sont du même type
+    # Si A est valet (ment) => ils sont de types différents
+    Biconditional(AChevalier, Or(And(AChevalier, BChevalier), And(AValet, BValet))),
+
+    # B dit: "Nous sommes d'un type différent"
+    # Si B est chevalier (dit vrai) => ils sont de types différents
+    # Si B est valet (ment) => ils sont du même type
+    Biconditional(BChevalier, Or(And(AChevalier, BValet), And(AValet, BChevalier)))
 
 )
 
@@ -39,7 +62,31 @@ knowledge2 = And(
 # B dit "C est un valet."
 # C dit "A est un chevalier."
 knowledge3 = And(
-    # TODO
+    # Contraintes de base
+    Or(AChevalier, AValet),
+    Not(And(AChevalier, AValet)),
+    Or(BChevalier, BValet),
+    Not(And(BChevalier, BValet)),
+    Or(CChevalier, CValet),
+    Not(And(CChevalier, CValet)),
+
+    # Observation importante :
+    # - Un chevalier ne dirait JAMAIS "Je suis un valet" (ce serait mentir)
+    # - Un valet ne dirait JAMAIS "Je suis un chevalier" (ce serait dire la vérité)
+    # Donc A n'a PAS PU dire "Je suis un valet"
+
+    # B dit: "A a dit 'Je suis un valet'"
+    # Ceci est impossible, donc B ment forcément
+    # On peut l'exprimer ainsi : si B est chevalier, alors cette impossibilité est vraie (faux)
+    # Donc B ne peut pas être chevalier
+    Not(BChevalier),  # B est forcément un valet
+
+    # B dit: "C est un valet"
+    # B est valet, donc il ment
+    Biconditional(BChevalier, CValet),
+
+    # C dit: "A est un chevalier"
+    Biconditional(CChevalier, AChevalier)
     
 )
 

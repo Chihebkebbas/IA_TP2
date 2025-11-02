@@ -1,0 +1,29 @@
+TP2 - Initiation à l'IA
+Réalisé par :
+NOM : KEBBAS,
+PRENOM : Chiheb Eddine
+GROUPE : TD1
+UAPV: 2500228
+
+1- Découverte du code fourni :
+
+    1-Le nombre de symboles définis est 9.
+     -Le nombre  phrases la base de connaissances contient est 7.
+
+    2-La combinaison de cartes trouvée par model_check() : MsScarlet, Library, Wrench
+
+2- Résolution d’énigmes :
+
+Enigme 0
+    A est un valet
+Enigme 1
+    A est un valet
+    B est un chevalier
+Enigme 2
+    A est un valet
+    B est un chevalier
+Enigme 3
+    A est un chevalier
+    B est un valet
+    C est un chevalier
+

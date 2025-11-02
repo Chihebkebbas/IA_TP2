@@ -260,18 +260,57 @@ class Biconditional(Sentence):
 
 def rm_biconditionals(proposition):
     """Replace biconditionals with implications"""
-    raise NotImplementedError
-    # TODO
+    if isinstance(proposition, Biconditional):
+        left = rm_biconditionals(proposition.left)
+        right = rm_biconditionals(proposition.right)
+        return And(Or(Not(left), right), Or(Not(right), left))
+    elif isinstance(proposition, Implication):
+        return Implication(
+            rm_biconditionals(proposition.antecedent),
+            rm_biconditionals(proposition.consequent)
+        )
+    elif isinstance(proposition, And):
+        return And(*[rm_biconditionals(c) for c in proposition.conjuncts])
+    elif isinstance(proposition, Or):
+        return Or(*[rm_biconditionals(c) for c in proposition.disjuncts])
+    elif isinstance(proposition, Not):
+        return Not(rm_biconditionals(proposition.operand))
+    else:
+        return proposition
 
 def rm_implications(proposition):
     """Replace implications A=>B with the rule ¬A∨B"""
-    raise NotImplementedError
-    # TODO
+    if isinstance(proposition, Implication):
+        antecedent = rm_implications(proposition.antecedent)
+        consequent = rm_implications(proposition.consequent)
+        return Or(Not(antecedent), consequent)
+    elif isinstance(proposition, And):
+        return And(*[rm_implications(c) for c in proposition.conjuncts])
+    elif isinstance(proposition, Or):
+        return Or(*[rm_implications(c) for c in proposition.disjuncts])
+    elif isinstance(proposition, Not):
+        return Not(rm_implications(proposition.operand))
+    else:
+        return proposition
 
 def mv_not(proposition):
     """move negations inside with de Morgan rules and remove double negations"""
-    raise NotImplementedError
-    # TODO
+    if isinstance(proposition, Not):
+        operand = proposition.operand
+        if isinstance(operand, Not):
+            return mv_not(operand.operand)
+        elif isinstance(operand, And):
+            return Or(*[mv_not(Not(c)) for c in operand.conjuncts])
+        elif isinstance(operand, Or):
+            return And(*[mv_not(Not(c)) for c in operand.disjuncts])
+        else:
+            return Not(mv_not(operand))
+    elif isinstance(proposition, And):
+        return And(*[mv_not(c) for c in proposition.conjuncts])
+    elif isinstance(proposition, Or):
+        return Or(*[mv_not(c) for c in proposition.disjuncts])
+    else:
+        return proposition
 
 def flatten(proposition):
     """ flatten proposition, e.g. A∨(B∨C) becomes A∨B∨C"""
@@ -330,8 +369,13 @@ def apply_distribution(proposition):
 
 def convert_to_CNF(proposition):
     """Convert proposition into Conjonctive Normal Form"""
-    raise NotImplementedError
-    # TODO
+    # Étapes : éliminer biconditionnels → implications → déplacer négations → distribuer → aplatir
+    p1 = rm_biconditionals(proposition)
+    p2 = rm_implications(p1)
+    p3 = mv_not(p2)
+    p4 = apply_distribution(p3)
+    p5 = flatten(p4)
+    return p5
 
 def resolve(c1,c2):
     """apply resolution inference to two clauses"""
@@ -382,8 +426,35 @@ def resolve(c1,c2):
 def resolution_inference(knowledge, query):
     """Apply inference rules and resolution to prove knowledge base entails query."""
     """Return True if knowledge base entails query; False otherwise"""
-    raise NotImplementedError
-    # TODO
+    # 1. Convertir en CNF la KB et la négation de la requête
+    cnf_kb = convert_to_CNF(knowledge)
+    cnf_not_alpha = convert_to_CNF(Not(query))
+    combined = And(cnf_kb, cnf_not_alpha)
+    combined = flatten(combined)
+
+    # 2. Extraire les clauses
+    clauses = []
+    if isinstance(combined, And):
+        clauses = combined.conjuncts
+    else:
+        clauses = [combined]
+
+    # 3. Boucle principale
+    new_clauses = set()
+    while True:
+        new_pairs = []
+        # Pour chaque paire de clauses, on applique resolve
+        for i in range(len(clauses)):
+            for j in range(i + 1, len(clauses)):
+                resolvents = resolve(clauses[i], clauses[j])
+                for r in resolvents:
+                    if isinstance(r, Empty):
+                        return True
+                    new_pairs.append(r)
+        new_set = set(clauses + new_pairs)
+        if new_set == set(clauses):
+            return False
+        clauses = list(new_set)
 
 def model_check(knowledge, query):
     """Checks if knowledge base entails query."""
