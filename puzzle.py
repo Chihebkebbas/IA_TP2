@@ -12,8 +12,8 @@ CValet = Symbol("C est un valet")
 
 # Énigme 0
 # A dit "Je suis à la fois un chevalier et un valet."
-knowledge0 = And(
 
+knowledge0 = And(
     Or(AChevalier, AValet),
     Not(And(AChevalier, AValet)),
 
@@ -47,11 +47,13 @@ knowledge2 = And(
     # A dit: "Nous sommes du même type"
     # Si A est chevalier (dit vrai) => ils sont du même type
     # Si A est valet (ment) => ils sont de types différents
+    # Donc on suppose que A est un chevalier et il dit la vérité
     Biconditional(AChevalier, Or(And(AChevalier, BChevalier), And(AValet, BValet))),
 
     # B dit: "Nous sommes d'un type différent"
     # Si B est chevalier (dit vrai) => ils sont de types différents
     # Si B est valet (ment) => ils sont du même type
+    # Donc on suppose que BB est un chevalier et il dit la vérité
     Biconditional(BChevalier, Or(And(AChevalier, BValet), And(AValet, BChevalier)))
 
 )
@@ -70,24 +72,18 @@ knowledge3 = And(
     Or(CChevalier, CValet),
     Not(And(CChevalier, CValet)),
 
-    # Observation importante :
-    # - Un chevalier ne dirait JAMAIS "Je suis un valet" (ce serait mentir)
-    # - Un valet ne dirait JAMAIS "Je suis un chevalier" (ce serait dire la vérité)
-    # Donc A n'a PAS PU dire "Je suis un valet"
+    # C'est impossible de dire que "je suis un valet",
+    # A Chevalier et dit "Je suis un valet" donc il ment et A n'est pas un Chevalier
+    # A Valet et dit "Je suis un valet" donc il dit la vérité et A n'est pas un Valet
+    # Donc A n'as pas pu dire que il est un valet
+    # Donc B ment => B est un valet
 
-    # B dit: "A a dit 'Je suis un valet'"
-    # Ceci est impossible, donc B ment forcément
-    # On peut l'exprimer ainsi : si B est chevalier, alors cette impossibilité est vraie (faux)
-    # Donc B ne peut pas être chevalier
-    Not(BChevalier),  # B est forcément un valet
+    BValet,
+    Not(BChevalier),
 
-    # B dit: "C est un valet"
-    # B est valet, donc il ment
     Biconditional(BChevalier, CValet),
-
-    # C dit: "A est un chevalier"
     Biconditional(CChevalier, AChevalier)
-    
+
 )
 
 

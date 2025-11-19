@@ -261,40 +261,24 @@ class Biconditional(Sentence):
 def rm_biconditionals(proposition):
     """Replace biconditionals with implications"""
     if isinstance(proposition, Biconditional):
-        left = rm_biconditionals(proposition.left)
-        right = rm_biconditionals(proposition.right)
-        return And(Or(Not(left), right), Or(Not(right), left))
-    elif isinstance(proposition, Implication):
-        return Implication(
-            rm_biconditionals(proposition.antecedent),
-            rm_biconditionals(proposition.consequent)
+        a = proposition.left
+        b = proposition.right
+        return And(
+            Implication(a, b),
+            Implication(b, a)
         )
-    elif isinstance(proposition, And):
-        return And(*[rm_biconditionals(c) for c in proposition.conjuncts])
-    elif isinstance(proposition, Or):
-        return Or(*[rm_biconditionals(c) for c in proposition.disjuncts])
-    elif isinstance(proposition, Not):
-        return Not(rm_biconditionals(proposition.operand))
     else:
         return proposition
 
 def rm_implications(proposition):
-    """Replace implications A=>B with the rule ¬A∨B"""
+    """Replace implications A=>B with the rule ¬A ∨ B"""
     if isinstance(proposition, Implication):
-        antecedent = rm_implications(proposition.antecedent)
-        consequent = rm_implications(proposition.consequent)
-        return Or(Not(antecedent), consequent)
-    elif isinstance(proposition, And):
-        return And(*[rm_implications(c) for c in proposition.conjuncts])
-    elif isinstance(proposition, Or):
-        return Or(*[rm_implications(c) for c in proposition.disjuncts])
-    elif isinstance(proposition, Not):
-        return Not(rm_implications(proposition.operand))
+        return Or(Not(proposition.antecedent), proposition.consequent)
     else:
         return proposition
 
 def mv_not(proposition):
-    """move negations inside with de Morgan rules and remove double negations"""
+    """Move negations inside using de Morgan rules and remove double negations"""
     if isinstance(proposition, Not):
         operand = proposition.operand
         if isinstance(operand, Not):
@@ -448,12 +432,16 @@ def resolution_inference(knowledge, query):
             for j in range(i + 1, len(clauses)):
                 resolvents = resolve(clauses[i], clauses[j])
                 for r in resolvents:
+                    # Une contradiction a été trouvé
                     if isinstance(r, Empty):
                         return True
                     new_pairs.append(r)
+        # Pour supprimer les doublons
         new_set = set(clauses + new_pairs)
+        #  Aucune nouvelle clause par rapport aux clauses existantes => retourner False.
         if new_set == set(clauses):
             return False
+        # Sinon on utilise les nouvelles clauses pour refaire la prochaine itération.
         clauses = list(new_set)
 
 def model_check(knowledge, query):

@@ -8,9 +8,9 @@ UAPV: 2500228
 1- Découverte du code fourni :
 
     1-Le nombre de symboles définis est 9.
-     -Le nombre  phrases la base de connaissances contient est 7.
+     -Le nombre de phrases la base de connaissances contient est 9.
 
-    2-La combinaison de cartes trouvée par model_check() : MsScarlet, Library, Wrench
+    2-La combinaison de cartes trouvée par model_check() : MsScarlet, Library, knife
 
 2- Résolution d’énigmes :
 
